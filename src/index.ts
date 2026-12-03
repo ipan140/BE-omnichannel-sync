@@ -2,7 +2,14 @@ import "dotenv/config";
 import { Elysia } from "elysia";
 import { cors } from "@elysiajs/cors";
 import { swagger } from "@elysiajs/swagger";
+import { refreshTokensJob } from "./jobs/refresh-tokens.job";
+import { reconcileStockJob } from "./jobs/reconcile-stock.job";
 import { authRoutes } from "./modules/auth/auth.routes";
+import { dashboardRoutes } from "./modules/dashboard/dashboard.routes";
+import { productsRoutes } from "./modules/products/products.routes";
+import { shopsRoutes } from "./modules/shops/shops.routes";
+import { syncRoutes } from "./modules/sync/sync.routes";
+import { webhooksRoutes } from "./modules/webhooks/webhooks.routes";
 
 const port = Number(process.env.PORT ?? 3000);
 
@@ -19,6 +26,8 @@ const app = new Elysia()
       },
     })
   )
+  .use(refreshTokensJob)
+  .use(reconcileStockJob)
   .get("/", () => ({
     service: "omnichannel-sync",
     status: "running",
@@ -28,6 +37,11 @@ const app = new Elysia()
     timestamp: new Date().toISOString(),
   }))
   .use(authRoutes)
+  .use(shopsRoutes)
+  .use(productsRoutes)
+  .use(syncRoutes)
+  .use(webhooksRoutes)
+  .use(dashboardRoutes)
   .listen(port);
 
 console.log(

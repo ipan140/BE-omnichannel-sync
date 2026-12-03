@@ -66,6 +66,7 @@ model Product {
   name        String
   masterStock Int      @default(0) @map("master_stock")
   bufferStock Int      @default(0) @map("buffer_stock")
+  minStock    Int      @default(5) @map("min_stock")
   basePrice   Int      @default(0) @map("base_price")
   createdAt   DateTime @default(now()) @map("created_at")
   updatedAt   DateTime @updatedAt @map("updated_at")
@@ -87,6 +88,7 @@ model Listing {
   externalSkuId   String?     @map("external_sku_id")
   syncedStock     Int         @default(0) @map("synced_stock")
   syncedPrice     Int         @default(0) @map("synced_price")
+  priceMarkupPct  Float       @default(0) @map("price_markup_pct")
   lastSyncedAt    DateTime?   @map("last_synced_at")
   lastSyncError   String?     @map("last_sync_error")
   createdAt       DateTime    @default(now()) @map("created_at")
@@ -107,6 +109,8 @@ model WebhookEvent {
   idempotency String        @unique
   payload     Json
   status      WebhookStatus @default(PENDING)
+  retryCount  Int           @default(0) @map("retry_count")
+  nextRetryAt DateTime?     @map("next_retry_at")
   error       String?
   processedAt DateTime?     @map("processed_at")
   createdAt   DateTime      @default(now()) @map("created_at")
