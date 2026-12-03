@@ -1,6 +1,20 @@
+import { createHmac, timingSafeEqual } from "node:crypto";
 import { syncService } from "../sync/sync.service";
 import { webhooksRepository } from "./webhooks.repository";
 import type { OrderWebhookInput } from "./webhooks.schema";
+
+export function verifyWebhookSignature(
+  rawBody: string,
+  signature: string | undefined,
+  secret: string | undefined
+): boolean {
+  if (!secret) return true; // Skip verification if secret not configured in dev
+  if (!signature) return false;
+  const expected = createHmac("sha256", secret).update(rawBody).digest("hex");
+  const a = Buffer.from(signature, "utf8");
+  const b = Buffer.from(expected, "utf8");
+  return a.length === b.length && timingSafeEqual(a, b);
+}
 
 export const webhooksService = {
   async handleOrderWebhook(input: OrderWebhookInput) {
