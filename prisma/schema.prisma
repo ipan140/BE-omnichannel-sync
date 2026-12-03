@@ -1,0 +1,131 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Marketplace {
+  SHOPEE
+  TIKTOK
+}
+
+enum MovementType {
+  ORDER_DEDUCT
+  ORDER_CANCEL
+  MANUAL_ADJUST
+  RECONCILE
+}
+
+enum WebhookStatus {
+  PENDING
+  PROCESSED
+  FAILED
+}
+
+model Tenant {
+  id           String   @id @default(uuid())
+  name         String
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  shops    Shop[]
+  products Product[]
+
+  @@map("tenants")
+}
+
+model Shop {
+  id             String      @id @default(uuid())
+  tenantId       String      @map("tenant_id")
+  marketplace    Marketplace
+  externalShopId String      @map("external_shop_id")
+  shopName       String      @map("shop_name")
+  accessToken    String      @map("access_token")
+  refreshToken   String      @map("refresh_token")
+  tokenExpiresAt DateTime    @map("token_expires_at")
+  isActive       Boolean     @default(true) @map("is_active")
+  createdAt      DateTime    @default(now()) @map("created_at")
+  updatedAt      DateTime    @updatedAt @map("updated_at")
+
+  tenant        Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  listings      Listing[]
+  webhookEvents WebhookEvent[]
+
+  @@unique([marketplace, externalShopId])
+  @@map("shops")
+}
+
+model Product {
+  id          String   @id @default(uuid())
+  tenantId    String   @map("tenant_id")
+  sku         String
+  name        String
+  masterStock Int      @default(0) @map("master_stock")
+  bufferStock Int      @default(0) @map("buffer_stock")
+  basePrice   Int      @default(0) @map("base_price")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  tenant         Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  listings       Listing[]
+  stockMovements StockMovement[]
+
+  @@unique([tenantId, sku])
+  @@map("products")
+}
+
+model Listing {
+  id              String      @id @default(uuid())
+  productId       String      @map("product_id")
+  shopId          String      @map("shop_id")
+  marketplace     Marketplace
+  externalItemId  String      @map("external_item_id")
+  externalSkuId   String?     @map("external_sku_id")
+  syncedStock     Int         @default(0) @map("synced_stock")
+  syncedPrice     Int         @default(0) @map("synced_price")
+  lastSyncedAt    DateTime?   @map("last_synced_at")
+  lastSyncError   String?     @map("last_sync_error")
+  createdAt       DateTime    @default(now()) @map("created_at")
+  updatedAt       DateTime    @updatedAt @map("updated_at")
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  shop    Shop    @relation(fields: [shopId], references: [id], onDelete: Cascade)
+
+  @@unique([shopId, externalItemId, externalSkuId])
+  @@map("listings")
+}
+
+model WebhookEvent {
+  id          String        @id @default(uuid())
+  shopId      String        @map("shop_id")
+  marketplace Marketplace
+  eventType   String        @map("event_type")
+  idempotency String        @unique
+  payload     Json
+  status      WebhookStatus @default(PENDING)
+  error       String?
+  processedAt DateTime?     @map("processed_at")
+  createdAt   DateTime      @default(now()) @map("created_at")
+
+  shop Shop @relation(fields: [shopId], references: [id], onDelete: Cascade)
+
+  @@map("webhook_events")
+}
+
+model StockMovement {
+  id        String       @id @default(uuid())
+  productId String       @map("product_id")
+  type      MovementType
+  delta     Int
+  stockAfter Int         @map("stock_after")
+  reference String?
+  createdAt DateTime     @default(now()) @map("created_at")
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@map("stock_movements")
+}
