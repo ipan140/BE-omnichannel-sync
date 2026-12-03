@@ -6,6 +6,7 @@ import { refreshTokensJob } from "./jobs/refresh-tokens.job";
 import { reconcileStockJob } from "./jobs/reconcile-stock.job";
 import { authRoutes } from "./modules/auth/auth.routes";
 import { dashboardRoutes } from "./modules/dashboard/dashboard.routes";
+import { marketplacesRoutes } from "./modules/marketplaces/marketplaces.routes";
 import { productsRoutes } from "./modules/products/products.routes";
 import { shopsRoutes } from "./modules/shops/shops.routes";
 import { syncRoutes } from "./modules/sync/sync.routes";
@@ -17,6 +18,7 @@ const app = new Elysia()
   .use(cors())
   .use(
     swagger({
+      path: "/docs",
       documentation: {
         info: {
           title: "Omnichannel Sync API",
@@ -42,6 +44,7 @@ const app = new Elysia()
   .use(syncRoutes)
   .use(webhooksRoutes)
   .use(dashboardRoutes)
+  .use(marketplacesRoutes)
   .listen(port);
 
 console.log(

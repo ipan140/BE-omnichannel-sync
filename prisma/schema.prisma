@@ -9,6 +9,8 @@ datasource db {
 enum Marketplace {
   SHOPEE
   TIKTOK
+  LAZADA
+  CUSTOM_REST
 }
 
 enum MovementType {
@@ -32,10 +34,30 @@ model Tenant {
   createdAt    DateTime @default(now()) @map("created_at")
   updatedAt    DateTime @updatedAt @map("updated_at")
 
-  shops    Shop[]
-  products Product[]
+  shops              Shop[]
+  products           Product[]
+  marketplaceConfigs MarketplaceConfig[]
 
   @@map("tenants")
+}
+
+model MarketplaceConfig {
+  id            String      @id @default(uuid())
+  tenantId      String      @map("tenant_id")
+  marketplace   Marketplace
+  name          String
+  apiKey        String      @map("api_key")
+  apiSecret     String      @map("api_secret")
+  baseUrl       String?     @map("base_url")
+  webhookSecret String?     @map("webhook_secret")
+  isActive      Boolean     @default(true) @map("is_active")
+  createdAt     DateTime    @default(now()) @map("created_at")
+  updatedAt     DateTime    @updatedAt @map("updated_at")
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, marketplace, name])
+  @@map("marketplace_configs")
 }
 
 model Shop {
