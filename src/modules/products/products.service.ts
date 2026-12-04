@@ -1,6 +1,6 @@
 import { shopsRepository } from "../shops/shops.repository";
 import { productsRepository } from "./products.repository";
-import type { CreateProductInput, MapListingInput } from "./products.schema";
+import type { CreateProductInput, MapListingInput, UpdateProductInput } from "./products.schema";
 
 export const productsService = {
   listProducts(tenantId: string) {
@@ -34,5 +34,17 @@ export const productsService = {
       externalSkuId: input.externalSkuId ?? null,
       priceMarkupPct: input.priceMarkupPct ?? 0,
     });
+  },
+
+  async updateProduct(tenantId: string, id: string, input: UpdateProductInput) {
+    const res = await productsRepository.updateByIdAndTenant(id, tenantId, input);
+    if (res.count === 0) throw new Error("PRODUCT_NOT_FOUND");
+    return { updated: true };
+  },
+
+  async deleteProduct(tenantId: string, id: string) {
+    const res = await productsRepository.deleteByIdAndTenant(id, tenantId);
+    if (res.count === 0) throw new Error("PRODUCT_NOT_FOUND");
+    return { deleted: true };
   },
 };

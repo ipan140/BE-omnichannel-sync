@@ -1,5 +1,5 @@
 import { productsService } from "./products.service";
-import type { CreateProductInput, MapListingInput } from "./products.schema";
+import type { CreateProductInput, MapListingInput, UpdateProductInput } from "./products.schema";
 
 export const productsController = {
   async list(tenantId: string) {
@@ -27,6 +27,35 @@ export const productsController = {
       if (err instanceof Error && (err.message === "PRODUCT_NOT_FOUND" || err.message === "SHOP_NOT_FOUND")) {
         set.status = 404;
         return { error: err.message };
+      }
+      throw err;
+    }
+  },
+
+  async update(
+    tenantId: string,
+    id: string,
+    body: UpdateProductInput,
+    set: { status?: number | string }
+  ) {
+    try {
+      return await productsService.updateProduct(tenantId, id, body);
+    } catch (err) {
+      if (err instanceof Error && err.message === "PRODUCT_NOT_FOUND") {
+        set.status = 404;
+        return { error: "Product not found" };
+      }
+      throw err;
+    }
+  },
+
+  async remove(tenantId: string, id: string, set: { status?: number | string }) {
+    try {
+      return await productsService.deleteProduct(tenantId, id);
+    } catch (err) {
+      if (err instanceof Error && err.message === "PRODUCT_NOT_FOUND") {
+        set.status = 404;
+        return { error: "Product not found" };
       }
       throw err;
     }

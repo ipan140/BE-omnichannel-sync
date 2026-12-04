@@ -13,4 +13,9 @@ export const syncController = {
       throw err;
     }
   },
+
+  async movements(tenantId: string, productId?: string, limit?: number) {
+    const movements = await syncService.listMovements(tenantId, productId, limit);
+    return { movements };
+  },
 };

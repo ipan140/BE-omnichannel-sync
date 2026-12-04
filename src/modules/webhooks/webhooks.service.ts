@@ -61,4 +61,38 @@ export const webhooksService = {
       throw err;
     }
   },
+
+  async retryEvent(id: string, tenantId: string) {
+    const event = await webhooksRepository.findByIdAndTenant(id, tenantId);
+    if (!event) throw new Error("WEBHOOK_NOT_FOUND");
+    if (event.status === "PROCESSED") {
+      return { eventId: event.id, status: "PROCESSED", retried: false };
+    }
+
+    const payload = event.payload as OrderWebhookInput;
+    try {
+      for (const item of payload.items ?? []) {
+        const listing = await webhooksRepository.findListing(
+          event.shopId,
+          item.externalItemId,
+          item.externalSkuId
+        );
+        if (!listing) continue;
+
+        await syncService.adjustAndFanOut({
+          productId: listing.productId,
+          delta: -item.quantity,
+          type: "ORDER_DEDUCT",
+          reference: event.idempotency,
+        });
+      }
+
+      await webhooksRepository.markProcessed(event.id);
+      return { eventId: event.id, status: "PROCESSED", retried: true };
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Webhook retry failed";
+      await webhooksRepository.markFailed(event.id, msg, event.retryCount);
+      throw err;
+    }
+  },
 };

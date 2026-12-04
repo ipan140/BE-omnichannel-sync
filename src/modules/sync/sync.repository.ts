@@ -57,4 +57,18 @@ export const syncRepository = {
       data: { lastSyncError: error },
     });
   },
+
+  listMovements(tenantId: string, productId?: string, limit = 50) {
+    return prisma.stockMovement.findMany({
+      where: {
+        product: { tenantId },
+        ...(productId ? { productId } : {}),
+      },
+      include: {
+        product: { select: { id: true, sku: true, name: true } },
+      },
+      orderBy: { createdAt: "desc" },
+      take: limit,
+    });
+  },
 };

@@ -62,4 +62,8 @@ export const syncService = {
       };
     });
   },
+
+  listMovements(tenantId: string, productId?: string, limit?: number) {
+    return syncRepository.listMovements(tenantId, productId, limit);
+  },
 };

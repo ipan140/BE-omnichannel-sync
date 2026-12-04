@@ -39,4 +39,16 @@ export const productsRepository = {
   }) {
     return prisma.listing.create({ data });
   },
+
+  updateByIdAndTenant(
+    id: string,
+    tenantId: string,
+    data: { name?: string; bufferStock?: number; minStock?: number; basePrice?: number }
+  ) {
+    return prisma.product.updateMany({ where: { id, tenantId }, data });
+  },
+
+  deleteByIdAndTenant(id: string, tenantId: string) {
+    return prisma.product.deleteMany({ where: { id, tenantId } });
+  },
 };

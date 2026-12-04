@@ -1,4 +1,5 @@
-import { Elysia } from "elysia";
+import { Elysia, t } from "elysia";
+import { authGuard } from "../auth/auth.routes";
 import { webhooksController } from "./webhooks.controller";
 import { orderWebhookSchema } from "./webhooks.schema";
 import { verifyWebhookSignature } from "./webhooks.service";
@@ -16,4 +17,10 @@ export const webhooksRoutes = new Elysia({ prefix: "/api/webhooks", tags: ["Webh
       return webhooksController.receiveOrder(body, set);
     },
     { body: orderWebhookSchema }
+  )
+  .use(authGuard)
+  .post(
+    "/:id/retry",
+    ({ params, tenantId, set }) => webhooksController.retry(params.id, tenantId, set),
+    { params: t.Object({ id: t.String() }) }
   );

@@ -6,6 +6,12 @@ export const webhooksRepository = {
     return prisma.webhookEvent.findUnique({ where: { idempotency } });
   },
 
+  findByIdAndTenant(id: string, tenantId: string) {
+    return prisma.webhookEvent.findFirst({
+      where: { id, shop: { tenantId } },
+    });
+  },
+
   findShop(shopId: string) {
     return prisma.shop.findUnique({ where: { id: shopId } });
   },
